@@ -236,6 +236,7 @@ fn every_para_prop_round_trips() {
         snap_to_grid: Some(false),
         text_alignment: Some(TextAlignment::Top),
         list_item: None, // not a DOCX property
+        force_char_break: false,
     };
     let variants = [
         ParaProps { line_spacing: Some(LineSpacing::AtLeast(14.0)), indent_first: Some(24.0), align: Some(Align::Center), ..Default::default() },

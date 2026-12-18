@@ -519,6 +519,10 @@ pub struct ParaProps {
     /// item. Set only directly, never by a style.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub list_item: Option<u8>,
+    /// Force a break opportunity between every character (stacked/vertical text, synthetic).
+    /// Not serialised to docx; set programmatically by the layout layer.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub force_char_break: bool,
 }
 
 impl ParaProps {
@@ -540,8 +544,10 @@ impl ParaProps {
     }
 
     fn overlay_script_layout(&mut self, patch: &ParaProps) {
-        overlay_fields!(self, patch; bidi, text_direction, kinsoku, word_wrap, overflow_punct, top_line_punct, auto_space_de, auto_space_dn);
-        overlay_fields!(self, patch; bidi, kinsoku, word_wrap, overflow_punct, top_line_punct, auto_space_de, auto_space_dn, text_alignment);
+        overlay_fields!(self, patch; bidi, text_direction, kinsoku, word_wrap, overflow_punct, top_line_punct, auto_space_de, auto_space_dn, text_alignment);
+        if patch.force_char_break {
+            self.force_char_break = true;
+        }
     }
     pub fn overlaid(mut self, patch: &ParaProps) -> ParaProps {
         self.overlay(patch);

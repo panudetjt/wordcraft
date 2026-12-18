@@ -50,8 +50,10 @@ pub fn is_east_asian(c: char) -> bool {
 }
 
 /// Adjust the break opportunities `opps` (byte offsets into `text`: a line may start there) for
-/// the paragraph's kinsoku and word-wrap settings. The result is sorted and has no duplicates.
-pub fn apply(text: &str, opps: &mut Vec<usize>, kinsoku: bool, word_wrap: bool) {
+/// the paragraph's kinsoku, word-wrap, and force-char-break settings. The result is sorted and has
+/// no duplicates. When `force_char_break` is set (stacked/vertical text) every character boundary
+/// is an opportunity, overriding word-wrap for all scripts including Thai.
+pub fn apply(text: &str, opps: &mut Vec<usize>, kinsoku: bool, word_wrap: bool, force_char_break: bool) {
     let next_char = |i: usize| text.get(i..).and_then(|t| t.chars().next());
     let prev_char = |i: usize| text.get(..i).and_then(|t| t.chars().next_back());
     if kinsoku {
@@ -64,10 +66,15 @@ pub fn apply(text: &str, opps: &mut Vec<usize>, kinsoku: bool, word_wrap: bool) 
             }
         }
     }
-    if !word_wrap {
-        // Between any two letters or digits that are not East Asian (whole graphemes, so accents
-        // stay with their letters).
-        let latin = |g: &str| g.chars().next().is_some_and(|c| c.is_alphanumeric() && !is_east_asian(c));
+    if force_char_break {
+        // Stacked/vertical text: every grapheme boundary is a break opportunity.
+        for (i, _) in text.grapheme_indices(true).skip(1) {
+            opps.push(i);
+        }
+    } else if !word_wrap {
+        // Latin word-wrap off: break between any two adjacent alphanumeric non-East-Asian
+        // graphemes (whole graphemes so accents stay with their letters).
+        let latin = |g: &str| g.chars().next().is_some_and(|c| c.is_alphanumeric() && !is_east_asian(c) && !wordcraft_doc::cluster::is_thai(c));
         let mut prev: Option<&str> = None;
         for (i, g) in text.grapheme_indices(true) {
             if prev.is_some_and(latin) && latin(g) {
@@ -135,7 +142,7 @@ mod tests {
     /// Where a line may start, as the text from there to the next opportunity.
     fn breaks(text: &str, kinsoku: bool, word_wrap: bool) -> Vec<String> {
         let mut opps: Vec<usize> = unicode_linebreak::linebreaks(text).map(|(i, _)| i).filter(|&i| i < text.len()).collect();
-        apply(text, &mut opps, kinsoku, word_wrap);
+        apply(text, &mut opps, kinsoku, word_wrap, false);
         opps.iter().map(|&i| text.get(i..).and_then(|t| t.chars().next()).map(String::from).unwrap_or_default()).collect()
     }
 

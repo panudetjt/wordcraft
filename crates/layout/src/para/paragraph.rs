@@ -1043,11 +1043,31 @@ fn break_positions(text: &str, rp: &wordcraft_doc::resolve::ResolvedPara, cs_sla
         found.sort_unstable();
         found.dedup();
     }
+    // Thai has no spaces between words: break at dictionary word boundaries via libthai.
+    // Only boundaries inside a Thai run are added: libthai also reports breaks around spaces,
+    // slashes and other non-Thai characters that the rules above already decide (and a slash's
+    // run properties decide whether it breaks).
+    if text.chars().any(wordcraft_doc::cluster::is_thai) {
+        static THAI_BRK: std::sync::OnceLock<libthai::wbrk::ThWBrk> = std::sync::OnceLock::new();
+        let brk = THAI_BRK.get_or_init(libthai::wbrk::ThWBrk::new);
+        let is_thai = wordcraft_doc::cluster::is_thai;
+        let thai_breaks: Vec<usize> = brk
+            .find_breaks(text)
+            .into_iter()
+            .filter(|&i| {
+                text.get(..i).and_then(|t| t.chars().next_back()).is_some_and(is_thai)
+                    && text.get(i..).and_then(|t| t.chars().next()).is_some_and(is_thai)
+            })
+            .collect();
+        found.extend(thai_breaks);
+        found.sort_unstable();
+        found.dedup();
+    }
     // UAX #14 breaks between a full stop and an opening parenthesis; Word keeps
     // "2023.(Example" whole and wraps it at the space before.
     found.retain(|&i| !(text.get(..i).is_some_and(|t| t.ends_with('.')) && text.get(i..).is_some_and(|t| t.starts_with('('))));
     // Asian typography: kinsoku and breaking Latin words anywhere.
-    crate::kinsoku::apply(text, &mut found, rp.kinsoku, rp.word_wrap);
+    crate::kinsoku::apply(text, &mut found, rp.kinsoku, rp.word_wrap, rp.force_char_break);
     found
 }
 

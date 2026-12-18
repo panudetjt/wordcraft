@@ -4830,6 +4830,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "libthai"
+version = "0.1.5"
+
+[[package]]
 name = "libwayshot-xcap"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8886,6 +8890,7 @@ dependencies = [
  "base64 0.23.1",
  "craft-codepage",
  "craft-zip",
+ "libthai",
  "log",
  "proptest",
  "serde",
@@ -9029,6 +9034,7 @@ dependencies = [
  "image",
  "js-sys",
  "kurbo",
+ "libthai",
  "log",
  "serde",
  "serde_json",

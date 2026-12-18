@@ -162,6 +162,10 @@ list (author, source, license) is in ATTRIBUTION.md.
 - Application-drawn UI icons (crates/ui-egui/src/icons.rs) are original work, MIT OR Apache-2.0;
   the bundled egui font icons have the separate notice below.
 
+- libthai (vendored in vendor/libthai; source https://github.com/komorebi2203/libthai-rs) — MIT OR Apache-2.0.
+  Copyright (c) 2024 Nanusorn Photpipat. Thai word segmentation library.
+  Word list data from PyThaiNLP (https://github.com/PyThaiNLP/pythainlp), CC0-1.0 (public domain).
+
 Rust dependencies (egui, eframe, vello_cpu, skrifa, harfrust, krilla, quick-xml, zip, image, …)
 are permissively licensed (MIT/Apache-2.0/BSD/ISC/Zlib) and fetched through crates.io or pinned Git sources.
 The craft-pdf writer and Krilla 0.8.2 backend are pinned to storytold/craft-libs revision
